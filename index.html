@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Christian Journal</title>
+<meta name="claude:search" content="A daily Christian journaling page with a new topic, ESV Bible passage link and two reflection questions each day. Made as a prompt for a paper journal, with a new drawn nature scene daily and past days to browse. A devotional prompt generator in a simple, airy sage-green style.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ec;--page:#fff;--ink:#26332d;--soft:#5c6b63;--acc:#4f6f5c;--line:#d5ddd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141a17;--page:#1d2521;--ink:#e8eee9;--soft:#a7b5ac;--acc:#9fc2aa;--line:#35423a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141a17;--page:#1d2521;--ink:#e8eee9;--soft:#a7b5ac;--acc:#9fc2aa;--line:#35423a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.15rem/1.55 'EB Garamond',Georgia,serif}
+main{max-width:36rem;margin:1.5rem auto;padding:2.5rem 1.5rem;background:var(--page);border-radius:18px}
+header{text-align:center;padding-bottom:2rem;border-bottom:1px solid var(--line)}
+.date{margin:0;color:var(--soft)}
+h1{font-size:2.8rem;line-height:1.1;font-weight:400;margin:.8rem 0 1.4rem;text-wrap:balance}
+#ref{display:inline-block;padding:.5rem 1.3rem;border:1px solid var(--acc);border-radius:2rem;color:var(--acc);text-decoration:none}
+ul{list-style:none;margin:1rem 0;padding:0}
+li{padding:1.4rem 0;border-bottom:1px solid var(--line);font-size:1.35rem;text-align:center}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.8rem}
+button{font:inherit;font-size:1rem;padding:.5rem .9rem;border:1px solid var(--line);border-radius:2rem;background:none;color:var(--ink);cursor:pointer}
+#today{background:var(--acc);border-color:var(--acc);color:var(--page)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{overflow:hidden;padding-top:0;box-shadow:0 24px 60px -30px #0008}
+header{margin:0 -1.5rem;padding:2.2rem 1.5rem 9.5rem;position:relative;border:0;color:#fff;background:linear-gradient(#17263f,#3d5578 40%,#c9837a 72%,#f4bd7c)}
+header svg{position:absolute;left:0;bottom:-1px;width:100%;height:9rem}
+.date{color:#dbe4f2}
+h1{font-size:3.2rem;font-weight:600;text-shadow:0 3px 18px #0007}
+#ref{position:relative;background:#fff;color:#1d2b26;border:0;font-weight:600}
+ul{margin-top:.5rem}
+li{font-style:italic;font-size:1.45rem}
+button:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="date" id="date"></p>
+<p class="date" id="theme"></p>
+<h1 id="title"></h1>
+<a id="ref" target="_blank" rel="noopener"></a>
+<svg id="art" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+</header>
+<ul><li id="q1"></li><li id="q2"></li></ul>
+<nav><button id="prev">Previous day</button><button id="today">Today</button><button id="next">Next day</button></nav>
+</main>
+<script>
+const T=[["Gratitude","1 Thessalonians 5:18","What small gift did you nearly miss this week?"],
+["Rest","Matthew 11:28","What is weighing on you?"],
+["Trust","Proverbs 3:5","What are you trying to figure out alone?"],
+["Worry","1 Peter 5:7","Which worry can you hand to God today?"],
+["Neighbors","Mark 12:31","Who do you find hard to love?"],
+["Forgiveness","Ephesians 4:32","Is there a hurt you want help releasing?"],
+["Stillness","Psalm 46:10","What noise fills your days?"],
+["Strength","Philippians 4:13","Where do you feel weak?"],
+["New creation","2 Corinthians 5:17","What would you like to leave behind?"],
+["Guidance","Psalm 119:105","What is the next step you can see?"],
+["Joy","Philippians 4:4","What has been crowding out joy?"],
+["Courage","Joshua 1:9","What are you afraid to do?"],
+["Light","Matthew 5:14","Where can you shine today?"],
+["God’s love","1 John 4:19","How could you receive His love today?"],
+["Peace","John 14:27","Where do you need Christ’s peace?"],
+["Patience","James 5:7-8","What are you waiting for?"],
+["Kindness","Colossians 3:12","Whose day could you lift?"],
+["Humility","Philippians 2:3-4","Where could you put someone else first?"],
+["Hope","Romans 15:13","What are you hoping for?"],
+["Faith","Hebrews 11:1","What are you believing God for?"],
+["Prayer","Philippians 4:6-7","What have you not yet prayed about?"],
+["Wisdom","James 1:5","Where do you need wisdom?"],
+["Generosity","2 Corinthians 9:7","What could you give freely?"],
+["Being content","Hebrews 13:5","What do you keep wishing you had?"],
+["Your words","Ephesians 4:29","Who did your words build up lately?"],
+["Anger","James 1:19-20","What has stirred your anger?"],
+["Comfort","2 Corinthians 1:3-4","Who could use the comfort you received?"],
+["Identity","1 Peter 2:9","Which labels do you need to lay down?"],
+["Made for good","Ephesians 2:10","What good work is in front of you?"],
+["Purpose","Micah 6:8","How can you do justice and love mercy?"],
+["Provision","Matthew 6:31-33","What need are you anxious about?"],
+["The Shepherd","Psalm 23","Which line of this psalm do you need most?"],
+["Grace","Ephesians 2:8-9","Do you feel you have to earn God’s love?"],
+["Confession","1 John 1:9","What do you want to bring into the open?"],
+["Mercy","Lamentations 3:22-23","What mercy greeted you this morning?"],
+["Friendship","Proverbs 17:17","Who has stayed close in hard times?"],
+["Work","Colossians 3:23","How would you work today if it was for God?"],
+["Temptation","1 Corinthians 10:13","What way out has God shown you?"],
+["Waiting","Isaiah 40:31","Where are you weary of waiting?"],
+["Fear","Isaiah 41:10","What fear returns most often?"],
+["Staying close","John 15:4-5","What keeps you connected to Jesus?"],
+["Fruit of the Spirit","Galatians 5:22-23","Which fruit is growing, and which is not?"],
+["Service","Mark 10:45","Where can you serve unnoticed?"],
+["Treasure","Matthew 6:19-21","What has your heart been treasuring?"],
+["New thinking","Romans 12:2","What thought do you need to change?"],
+["Grief","Psalm 34:18","What loss do you want God to see?"],
+["Unity","Psalm 133:1","Where could you make peace?"],
+["Don’t give up","Galatians 6:9","Where are you tempted to give up?"],
+["Creation","Psalm 19:1","What in nature pointed you to God?"],
+["Knowing God","Jeremiah 9:23-24","What have you learned about His character?"],
+["Obedience","John 14:15","What has God already asked of you?"],
+["Loving enemies","Matthew 5:44","Who can you pray for, though it’s hard?"],
+["Sabbath","Exodus 20:8-10","What would a restful day look like?"],
+["Heart check","Psalm 139:23-24","What might God be showing you?"],
+["Compassion","Matthew 9:36","Who have you stopped noticing?"],
+["Surrender","Luke 22:42","What are you holding tightly?"],
+["Community","Hebrews 10:24-25","Who do you need to show up for?"],
+["Gentleness","Proverbs 15:1","When could a soft answer help?"],
+["Honesty","Proverbs 11:3","Where are you tempted to cut corners?"],
+["Thirst for God","Psalm 42:1-2","What are you longing for?"],
+["Mustard seed","Matthew 17:20","What small faith can you act on?"],
+["Hospitality","Romans 12:13","Whom could you welcome?"],
+["Never alone","Romans 8:38-39","What makes you feel far from God?"],
+["Good from hardship","Romans 8:28","What hard season taught you something?"],
+["Daily cross","Luke 9:23","What would following Jesus cost today?"],
+["Praise","Psalm 100","List what you want to praise Him for."],
+["Listening","1 Samuel 3:10","What might God be saying to you?"],
+["Time","Psalm 90:12","How do you want to spend your days?"],
+["Envy","Proverbs 14:30","Whose life do you compare with yours?"],
+["Bearing burdens","Galatians 6:2","Whose load could you help carry?"],
+["The future","Jeremiah 29:11-13","What about the future unsettles you?"],
+["Witness","1 Peter 3:15","How would you explain your hope?"],
+["Self-control","Proverbs 25:28","Where do you need more self-control?"],
+["Scripture","2 Timothy 3:16-17","What verse has shaped you, and how?"],
+["Family","Colossians 3:13-14","Where does your family need patience?"],
+["Healing","Psalm 147:3","What wound needs tending?"],
+["Eternity","Revelation 21:4","How does this promise change today?"],
+["The cross","Romans 5:8","What does Christ’s sacrifice mean to you now?"],
+["Resurrection","John 11:25-26","Where do you need new life?"],
+["God is here","Matthew 1:23","Where have you sensed God with you?"],
+["Holy Spirit","John 14:26","Where do you need His help?"],
+["Seeking","Matthew 7:7-8","What do you want to ask boldly?"],
+["Faithfulness","Luke 16:10","What little thing needs your care?"],
+["Freedom","Galatians 5:1","What still feels like a chain?"],
+["Thought life","Philippians 4:8","What good thing can you dwell on?"],
+["Refuge","Psalm 91:1-2","Where do you run when life is hard?"],
+["Calling","Isaiah 6:8","Where might God be sending you?"],
+["Making peace","Matthew 5:23-24","Is there someone to make things right with?"],
+["Delight","Psalm 37:4","What do you truly desire?"],
+["Doubt","Mark 9:24","What doubt can you bring honestly to Jesus?"],
+["Remembering","Psalm 103:2","Which of God’s benefits have you forgotten?"]];
+T.push(...[["Beginnings","Genesis 1:1","What needs a fresh start?"],["God’s image","Genesis 1:27","Who do you need to see differently?"],["Where are you?","Genesis 3:9","Where are you hiding from God?"],["The rainbow","Genesis 9:13","Which promise steadies you?"],["Stepping out","Genesis 12:1","What might God ask you to leave?"],["God sees","Genesis 16:13","Where do you feel unseen?"],["Too hard?","Genesis 18:14","What seems impossible?"],["God will provide","Genesis 22:14","When did help arrive just in time?"],["Meant for good","Genesis 50:20","What harm has God redeemed?"],["Holy ground","Exodus 3:5","Where do you sense God’s nearness?"],["I AM","Exodus 3:14","What do you need God to be for you?"],["Excuses","Exodus 4:10","What makes you feel unqualified?"],["God fights","Exodus 14:14","What battle can you release?"],["Daily bread","Exodus 16:4","What is enough for today?"],["No other gods","Exodus 20:3","What competes for your devotion?"],["His presence","Exodus 33:14","Where do you need God to go with you?"],["Blessing","Numbers 6:24-26","Whom will you bless today?"],["Wholehearted","Deuteronomy 6:5","Where is your love divided?"],["Choose life","Deuteronomy 30:19","What choice leads toward life?"],["Never forsaken","Deuteronomy 31:8","Where do you need reassurance?"],["Thinking on God’s word","Joshua 1:8","What verse will you carry today?"],["Your household","Joshua 24:15","How is your home serving God?"],["Loyalty","Ruth 1:16","Who needs your commitment?"],["The heart","1 Samuel 16:7","What does God see beneath the surface?"],["Giants","1 Samuel 17:45","What giant are you facing?"],["Whisper","1 Kings 19:12","How can you make room to listen?"],["Open eyes","2 Kings 6:17","What might God be doing unseen?"],["Seek His face","1 Chronicles 16:11","When will you meet with God today?"],["Turning back","2 Chronicles 7:14","What do you need to turn from?"],["Eyes on God","2 Chronicles 20:12","What leaves you not knowing what to do?"],["Rebuilding","Nehemiah 2:18","What broken thing can you help rebuild?"],["Joyful strength","Nehemiah 8:10","What gives you strength?"],["Such a time","Esther 4:14","Why might you be where you are?"],["In loss","Job 1:21","How can you be honest with God in loss?"],["Redeemer","Job 19:25","What do you know even in darkness?"],["Rooted","Psalm 1:1-3","What helps your faith grow?"],["Small yet loved","Psalm 8:3-4","What fills you with wonder?"],["Full joy","Psalm 16:11","When do you feel close to God?"],["My thoughts","Psalm 19:14","What do you say to yourself?"],["Forsaken feelings","Psalm 22:1","What hard question can you bring God?"],["No fear","Psalm 27:1","What darkness needs His light?"],["Waiting well","Psalm 27:14","How can you wait with courage?"],["Morning joy","Psalm 30:5","What sorrow are you hoping will lift?"],["Hiding place","Psalm 32:7","What do you need shelter from?"],["Taste and see","Psalm 34:8","How have you tasted God’s goodness?"],["Be still and wait","Psalm 37:7","What are you striving over?"],["Present help","Psalm 46:1","What trouble needs His help?"],["Clean heart","Psalm 51:10","What needs cleansing?"],["Cast your burden","Psalm 55:22","What burden is too heavy?"],["When afraid","Psalm 56:3","Finish: When I am afraid, I will…"],["My rock","Psalm 62:1-2","What feels shaky?"],["One day","Psalm 84:10","What makes worship precious to you?"],["Focus","Psalm 86:11","What scatters your attention?"],["Sing","Psalm 96:1","What song is in your heart?"],["Far removed","Psalm 103:12","What guilt do you keep going back to?"],["Enduring love","Psalm 107:1","Trace His love through your year."],["This day","Psalm 118:24","What is good about today?"],["Hidden word","Psalm 119:11","What would you like to memorize?"],["Help","Psalm 121:1-2","Where do you look for help first?"],["Building","Psalm 127:1","What are you building without Him?"],["Out of the depths","Psalm 130:1","What cry rises from deep down?"],["A calm heart","Psalm 131:2","What would soothe your soul?"],["Wonderfully made","Psalm 139:14","What can you thank God for in yourself?"],["Guard my mouth","Psalm 141:3","When should you have stayed quiet?"],["Near to all","Psalm 145:18","What will you call to Him about?"],["Honoring God","Proverbs 1:7","What does honoring God look like today?"],["Guard your heart","Proverbs 4:23","What are you letting in?"],["Hard work","Proverbs 6:6","What have you been putting off?"],["Tongue of life","Proverbs 18:21","Whom can you encourage?"],["Plans","Proverbs 16:3","Which plan can you commit to God?"],["Strong tower","Proverbs 18:10","Where do you run first?"],["Lending to God","Proverbs 19:17","How can you help someone in need?"],["Good name","Proverbs 22:1","What do you want to be known for?"],["Sharpening","Proverbs 27:17","Who helps you grow?"],["Mercy found","Proverbs 28:13","What are you concealing?"],["Seasons","Ecclesiastes 3:1","What season are you in?"],["Two together","Ecclesiastes 4:9-10","Who helps you up?"],["Remember Him","Ecclesiastes 12:1","How did faith begin for you?"],["White as snow","Isaiah 1:18","What stain feels permanent?"],["Perfect peace","Isaiah 26:3","Where does your mind drift?"],["Quiet trust","Isaiah 30:15","Where do you need quietness?"],["The Word stands","Isaiah 40:8","What feels temporary?"],["Called by name","Isaiah 43:1","How does it feel to be His?"],["A new thing","Isaiah 43:19","What new path do you notice?"],["Engraved","Isaiah 49:16","When have you felt forgotten?"],["Higher ways","Isaiah 55:8-9","What don’t you understand yet?"],["True fasting","Isaiah 58:6-7","Who needs justice or bread?"],["The potter","Isaiah 64:8","How is God shaping you?"],["Known","Jeremiah 1:5","What were you made for?"],["Blessed trust","Jeremiah 17:7-8","What helps you through dry seasons?"],["Call to Me","Jeremiah 33:3","What do you want to understand?"],["New heart","Ezekiel 36:26","Where has your heart grown hard?"],["Dry bones","Ezekiel 37:4-5","What needs new breath?"],["Even if not","Daniel 3:17-18","Could you trust Him without the outcome?"],["Open windows","Daniel 6:10","What habit of prayer could you keep?"],["Return","Hosea 6:1","What would coming home look like?"],["Restored years","Joel 2:25","What lost time grieves you?"],["Justice","Amos 5:24","What unfairness stirs you?"],["Running away","Jonah 1:3","What are you avoiding?"],["Rising again","Micah 7:8","Where have you fallen?"],["Yet I rejoice","Habakkuk 3:17-18","What can you praise God for despite lack?"],["He sings","Zephaniah 3:17","How does God’s delight change you?"],["By My Spirit","Zechariah 4:6","What are you trying to do on your own?"],["Unchanging","Malachi 3:6","What change makes you need God to stay the same?"],["Poor in spirit","Matthew 5:3","Where do you know your need?"],["Those who mourn","Matthew 5:4","What are you mourning?"],["The meek","Matthew 5:5","Where can you let someone else lead?"],["Hunger","Matthew 5:6","What are you hungry for?"],["Merciful","Matthew 5:7","Who needs your mercy?"],["Pure in heart","Matthew 5:8","Why do you do good things?"],["Peacemakers","Matthew 5:9","Where can you bring peace?"],["Secret prayer","Matthew 6:6","Where is your quiet place?"],["Our Father","Matthew 6:9-13","Which line will you pray slowly?"],["Tomorrow","Matthew 6:34","What can wait until tomorrow?"],["Judging","Matthew 7:3-5","What fault of your own should you fix first?"],["Golden rule","Matthew 7:12","How do you wish to be treated?"],["Firm foundation","Matthew 7:24-25","What holds you in storms?"],["Harvest","Matthew 9:37-38","Where is help needed?"],["Sinking","Matthew 14:30-31","Where have you looked at the waves?"],["Who is He?","Matthew 16:15","Who do you say Jesus is?"],["Childlike","Matthew 18:3","What childlike trust have you lost?"],["Seventy times","Matthew 18:21-22","Who tests your patience again and again?"],["Possible","Matthew 19:26","What do you need God to do?"],["Least of these","Matthew 25:40","Whom can you serve today?"],["Go","Matthew 28:19-20","Who could you tell about Jesus?"],["Come away","Mark 6:31","When will you step away to rest?"],["Believe","Mark 11:24","What will you pray with faith?"],["The widow","Mark 12:43-44","What would costly giving be?"],["Love in return","Luke 6:35","Where can you give expecting nothing?"],["Good soil","Luke 8:15","What chokes your growth?"],["Good Samaritan","Luke 10:33-34","Whom are you passing by?"],["One thing","Luke 10:41-42","What distracts you from Jesus?"],["Little flock","Luke 12:32","What fear can you let go?"],["Lost sheep","Luke 15:4","Who needs to be sought?"],["Prodigal","Luke 15:20","How do you picture the Father?"],["Thankful one","Luke 17:15-16","What answered prayer needs thanks?"],["Seen in the tree","Luke 19:5","What if Jesus came over today?"],["The Word","John 1:1-5","What darkness can’t overcome His light?"],["Born again","John 3:3","How has God changed you?"],["So loved","John 3:16","Put your name in this promise."],["He increases","John 3:30","Where can you make less of yourself?"],["Living water","John 4:14","What leaves you thirsty?"],["Bread of life","John 6:35","What do you feed on?"],["No condemnation","John 8:10-11","What shame can you lay down?"],["Light of life","John 8:12","Where do you need direction?"],["Abundant life","John 10:10","What is stealing your life?"],["His voice","John 10:27","How do you recognize His voice?"],["Jesus wept","John 11:35","Where do you need His sympathy?"],["Washing feet","John 13:14-15","What humble task can you do?"],["New command","John 13:34-35","Would others see Christ in your love?"],["The way","John 14:6","Where do you feel lost?"],["Friends","John 15:15","Talk to Jesus as a friend."],["Overcome","John 16:33","What trouble needs His victory?"],["Devotion","Acts 2:42","Which practice do you want to deepen?"],["What I have","Acts 3:6","What can you offer?"],["Better to give","Acts 20:35","How has giving blessed you?"],["Not ashamed","Romans 1:16","When do you hide your faith?"],["Suffering to hope","Romans 5:3-5","What is hardship producing?"],["Not guilty","Romans 8:1","What bad thought about yourself keeps coming back?"],["Help to pray","Romans 8:26","What can’t you put into words?"],["Giving God your all","Romans 12:1","What can you offer God today?"],["Weep and rejoice","Romans 12:15","Whose feelings can you share?"],["Overcome evil","Romans 12:21","What good can answer a wrong?"],["Temple","1 Corinthians 6:19-20","How can you honor God with your body?"],["One body","1 Corinthians 12:27","What part do you play?"],["Love is","1 Corinthians 13:4-7","Which description challenges you?"],["Stand firm","1 Corinthians 15:58","What labor feels pointless?"],["By faith","2 Corinthians 5:7","Where must you walk without seeing?"],["Speaking for Jesus","2 Corinthians 5:20","How do you represent Christ?"],["Enough grace","2 Corinthians 12:9","Where do you need God’s strength?"],["Crucified with Christ","Galatians 2:20","What old self needs to stay buried?"],["Sowing","Galatians 6:7-8","What are you planting?"],["More than we ask","Ephesians 3:20","What big prayer dare you pray?"],["Armor of God","Ephesians 6:10-11","Which piece do you need?"],["He will finish","Philippians 1:6","Where do you see progress?"],["Press on","Philippians 3:13-14","What past should you stop replaying?"],["Every need","Philippians 4:19","What need will you name?"],["Things above","Colossians 3:1-2","What do you think about most?"],["Pray always","1 Thessalonians 5:16-18","How can prayer fill ordinary moments?"],["Not fear","2 Timothy 1:7","What would boldness look like?"],["Young or old","1 Timothy 4:12","How can you set an example?"],["Enough","1 Timothy 6:6-8","What do you already have?"],["Good works","Titus 3:14","What practical need can you meet?"],["Living word","Hebrews 4:12","What has Scripture exposed in you?"],["Throne of grace","Hebrews 4:16","What mercy do you need?"],["Anchor","Hebrews 6:19","What anchors your soul?"],["The race","Hebrews 12:1-2","What weight slows you?"],["Same forever","Hebrews 13:8","What steadies you in change?"],["Trials","James 1:2-4","How is a trial maturing you?"],["Doers","James 1:22","What truth needs action?"],["Draw near","James 4:8","What keeps you at a distance?"],["Living hope","1 Peter 1:3","Why can you hope today?"],["Gifts","1 Peter 4:10","How can your gift serve someone?"],["His timing","2 Peter 3:8-9","Where does God seem slow?"],["Children of God","1 John 3:1","What does being God’s child mean to you?"],["Deeds of love","1 John 3:18","How can love become action?"],["No fear in love","1 John 4:18","What fear can love drive out?"],["He keeps you","Jude 1:24","Where do you fear stumbling?"],["At the door","Revelation 3:20","What room have you kept closed?"],["All new","Revelation 21:5","What do you long to see renewed?"]]);
+const S={"Advent":[["Hope","Isaiah 9:2","Where do you need light?"],["A Son promised","Isaiah 9:6","Which of His names do you need?"],["Shoot from Jesse","Isaiah 11:1","Where could life sprout again?"],["God with us","Isaiah 7:14","What would “God with us” change?"],["Prepare","Isaiah 40:3","What clutter can you clear?"],["Bethlehem","Micah 5:2","What small thing might God use?"],["Zechariah waits","Luke 1:13","What prayer have you waited on?"],["Gabriel’s news","Luke 1:30-31","What news has unsettled you?"],["Mary’s yes","Luke 1:38","What is God asking you to accept?"],["Elizabeth’s joy","Luke 1:45","What promise can you believe?"],["Mary’s song","Luke 1:46-47","Write your own praise."],["Guiding peace","Luke 1:78-79","Where do you need peace?"],["Joseph","Matthew 1:20-21","Where must you trust quietly?"]],"Christmas":[["Born to you","Luke 2:11","What does a Savior mean to you?"],["No room","Luke 2:7","How can you make room for Him?"],["Good news","Luke 2:10","Who needs this joy?"],["Glory and peace","Luke 2:14","Where can you carry peace?"],["The shepherds","Luke 2:15-16","What will you hurry toward?"],["Treasured up","Luke 2:19","Which moments will you treasure?"],["Simeon","Luke 2:29-30","What have your eyes seen God do?"],["Anna","Luke 2:37-38","How can waiting become worship?"],["The star","Matthew 2:10","What leads you to Jesus?"],["Gifts","Matthew 2:11","What gift can you bring Him?"],["Word made flesh","John 1:14","How has Jesus come close?"],["Perfect timing","Galatians 4:4-5","How does God’s timing comfort you?"]],"Holy Week":[["Hosanna","Matthew 21:9","What kind of King do you expect?"],["Cleansing","Matthew 21:12-13","What needs clearing in you?"],["Anointing","Mark 14:8-9","What can you pour out for Him?"],["The table","Luke 22:19","What do you remember at communion?"],["Gethsemane","Matthew 26:39","Where is it hard to pray “Your will”?"],["It is finished","John 19:30","What can you stop trying to earn?"],["The silent tomb","Matthew 27:59-60","How do you wait when God seems silent?"]],"Easter":[["He is risen","Matthew 28:6","What does the empty tomb change?"],["Mary by name","John 20:16","Hear Him say your name. What follows?"],["Burning hearts","Luke 24:32","When has Scripture stirred you?"],["Peace be with you","John 20:19","What locked door can He enter?"],["Thomas","John 20:27-28","What doubt can you bring?"],["Breakfast","John 21:12","How is Jesus caring for you?"],["Restored","John 21:17","Where do you need restoring?"],["A new life","Romans 6:4","What new way can you walk?"],["Death defeated","1 Corinthians 15:55-57","What fear of death can you face?"],["Raised with Him","Colossians 3:1","What are you seeking?"]],"Pentecost":[["The Spirit comes","Acts 2:1-4","Where do you need fresh power?"]]};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),x=h+l-7*m+114;return Date.UTC(y,Math.floor(x/31)-1,x%31+1)/864e5}
+function season(y,n){
+  const day=(m,d)=>Date.UTC(y,m,d)/864e5,e=easter(y),x=day(11,25),adv=x-((new Date(x*864e5).getUTCDay()||7)+21);
+  if(n>=x)return["Christmas",n-x];
+  if(n<=day(0,5))return["Christmas",n-day(0,1)+7];
+  if(n>=adv)return["Advent",n-adv];
+  if(n>=e-7&&n<e)return["Holy Week",n-e+7];
+  if(n>=e&&n<e+14)return["Easter",n-e];
+  if(n===e+49)return["Pentecost",0];
+}
+const Q=["How can you do this today?","Write a short prayer about this.","What does this teach you about God?","When have you seen this in your life?","Which word stands out to you? Why?","Is this hard for you? Why?","Who could you share this with?","What is one small step you can take?","What does this show you about yourself?","Where have you seen God helping?","What would change if you believed this fully?","What can you thank God for?","What questions do you have about this verse?","What does this teach you about Jesus?","Who can you pray for today?","Is there something you need to let go of?"];
+const $=id=>document.getElementById(id);
+let offset=0,key;
+const M=[["Prayer",["Philippians 4:6-7","Matthew 6:6","Matthew 6:9-13","Romans 8:26","Jeremiah 33:3","1 Thessalonians 5:16-18","Daniel 6:10","1 Samuel 3:10","Mark 11:24","Matthew 7:7-8","James 1:5","Hebrews 4:16","Psalm 46:10","1 Kings 19:12"]],["Love",["1 John 4:19","Mark 12:31","1 Corinthians 13:4-7","John 13:34-35","Romans 5:8","John 3:16","1 John 3:18","Matthew 5:44","Luke 6:35","Ruth 1:16","Proverbs 17:17","Deuteronomy 6:5","1 John 3:1","Zephaniah 3:17"]],["Trust",["Proverbs 3:5","Hebrews 11:1","Isaiah 26:3","Psalm 56:3","Genesis 12:1","Exodus 14:14","Daniel 3:17-18","2 Corinthians 5:7","Jeremiah 17:7-8","Psalm 62:1-2","Proverbs 16:3","Matthew 14:30-31","Isaiah 30:15","Genesis 22:14"]],["New life",["2 Corinthians 5:17","John 3:3","Ezekiel 36:26","Ezekiel 37:4-5","Isaiah 43:19","Galatians 2:20","Psalm 51:10","Romans 12:2","Hosea 6:1","Micah 7:8","Lamentations 3:22-23","1 John 1:9","Isaiah 1:18","Galatians 5:1"]],["Growth",["Galatians 5:22-23","John 15:4-5","Luke 8:15","Psalm 1:1-3","Joshua 1:8","Psalm 119:11","Proverbs 27:17","James 1:2-4","Philippians 1:6","Acts 2:42","Matthew 7:24-25","2 Timothy 3:16-17","Isaiah 64:8","James 1:22"]],["Rest and peace",["Matthew 11:28","John 14:27","1 Peter 5:7","Exodus 20:8-10","Mark 6:31","Psalm 23","Psalm 131:2","Psalm 55:22","Matthew 6:34","Exodus 33:14","Psalm 37:7","Hebrews 13:5","Psalm 91:1-2","Matthew 6:31-33"]],["Courage",["Joshua 1:9","Isaiah 41:10","2 Timothy 1:7","Psalm 27:1","1 Samuel 17:45","Esther 4:14","Romans 1:16","Deuteronomy 31:8","2 Chronicles 20:12","Exodus 4:10","1 Peter 3:15","Philippians 4:13","Nehemiah 2:18","John 16:33"]],["Serving others",["Mark 10:45","1 Peter 4:10","Galatians 6:2","Matthew 25:40","Luke 10:33-34","John 13:14-15","Romans 12:13","Proverbs 19:17","Titus 3:14","Isaiah 58:6-7","Micah 6:8","Matthew 9:37-38","Acts 3:6","2 Corinthians 9:7"]],["Wisdom and work",["Colossians 3:23","Proverbs 1:7","Proverbs 4:23","Proverbs 6:6","Proverbs 11:3","Proverbs 22:1","Psalm 90:12","Ecclesiastes 3:1","Luke 16:10","Proverbs 15:1","Proverbs 25:28","Proverbs 18:21","James 1:19-20","Psalm 127:1"]],["God’s character",["Genesis 16:13","Exodus 3:14","Malachi 3:6","Hebrews 13:8","Psalm 19:1","Jeremiah 9:23-24","Psalm 139:23-24","Proverbs 18:10","Psalm 145:18","Psalm 103:12","Isaiah 55:8-9","Genesis 18:14","2 Peter 3:8-9","Isaiah 40:8"]],["Gratitude",["1 Thessalonians 5:18","Psalm 100","Psalm 103:2","Psalm 107:1","Psalm 118:24","Psalm 34:8","Luke 17:15-16","Habakkuk 3:17-18","Psalm 96:1","Philippians 4:4","Nehemiah 8:10","Genesis 50:20","1 Timothy 6:6-8","Psalm 8:3-4"]],["Hope",["Romans 15:13","Jeremiah 29:11-13","Isaiah 40:31","Hebrews 6:19","1 Peter 1:3","Revelation 21:4","Revelation 21:5","Psalm 30:5","Romans 8:28","Romans 5:3-5"]]];
+const byRef=Object.fromEntries(T.map(t=>[t[1],t])),used=new Set(M.flatMap(m=>m[1])),rest=T.filter(t=>!used.has(t[1]));
+function themed(d,n){const i=d.getDate()-1;return byRef[M[d.getMonth()][1][i]]||rest[n%rest.length]}
+function scene(n){
+  let a=Math.imul(n,2654435761)>>>0;
+  const r=(lo,hi)=>{a=(Math.imul(a,1664525)+1013904223)>>>0;return lo+a/4294967296*(hi-lo)};
+  const h=(n*137.508)%360, warm=r(5,45), type=n%3;
+  document.querySelector("header").style.background=`linear-gradient(hsl(${200+r(0,90)} 45% 17%),hsl(${230+r(0,100)} 32% 36%) 42%,hsl(${(warm+330)%360} 48% 55%) 72%,hsl(${warm} 85% 70%))`;
+  let o=`<circle cx="${r(40,360)}" cy="${r(45,68)}" r="${r(12,28)}" fill="hsl(${warm+10} 100% 82%)"/>`;
+  [[52,28],[70,36],[84,44]].forEach(([base,light],i)=>{
+    let p=`M0 100L0 ${base+r(-12,12)}`;
+    for(let x=50;x<=400;x+=50)p+=`L${x+(x<400?r(-18,18):0)} ${base+r(-18,14)}`;
+    if(type!==2||i<2)o+=`<path fill="hsl(${(h+i*14)%360} ${r(18,34)}% ${light-i*9}%)" d="${p}L400 100Z"/>`;
+  });
+  if(type===1)for(let i=0;i<22;i++){const x=r(0,400),t=r(62,86);o+=`<path fill="hsl(${(h+40)%360} 30% 14%)" d="M${x} ${t}l${r(4,8)} ${98-t}h-12Z"/>`}
+  if(type===2){o+=`<rect y="76" width="400" height="24" fill="hsl(${warm+180} 35% 34%)"/>`;for(let i=0;i<18;i++)o+=`<rect x="${r(0,380)}" y="${r(78,94)}" width="${r(8,40)}" height="1" fill="hsl(${warm} 90% 80%)" opacity=".7"/>`}
+  $("art").innerHTML=o+'<path style="fill:var(--page)" d="M0 96Q110 80 210 93T400 90V100H0Z"/>';
+}
+function show(){
+  const d=new Date();d.setDate(d.getDate()+offset);
+  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  const z=season(d.getFullYear(),n),t=z?S[z[0]][z[1]%S[z[0]].length]:themed(d,n);
+  $("title").textContent=t[0];$("q1").textContent=t[2];
+  $("q2").textContent=Q[(Math.floor(n/T.length)+n)%Q.length];
+  $("ref").textContent="Read "+t[1]+" (ESV)";
+  $("ref").href="https://www.esv.org/"+encodeURIComponent(t[1])+"/";
+  $("date").textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+(z?", "+z[0]:"");
+  $("theme").textContent="This month: "+M[d.getMonth()][0];
+  scene(n);$("next").disabled=offset>=0;
+}
+$("prev").onclick=()=>{offset--;show()};
+$("next").onclick=()=>{if(offset<0){offset++;show()}};
+$("today").onclick=()=>{offset=0;show()};
+show();
+let seen=new Date().toDateString();
+function roll(){const now=new Date().toDateString();if(now!==seen){seen=now;offset=0;show()}}
+setInterval(roll,30000);
+document.addEventListener("visibilitychange",roll);
+</script>
+</body>
+</html>
